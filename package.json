@@ -5,7 +5,18 @@
   "type": "module",
   "license": "MIT",
   "main": "src/index.js",
-  "exports": { ".": "./src/index.js", "./schemas/*": "./schemas/*" },
-  "scripts": { "test": "node --test" },
-  "peerDependencies": { "three": "^0.170.0" }
+  "exports": {
+    ".": "./src/index.js",
+    "./schemas/*": "./schemas/*",
+    "./src/*": "./src/*"
+  },
+  "scripts": {
+    "test": "node --test"
+  },
+  "peerDependencies": {
+    "three": "^0.170.0"
+  },
+  "devDependencies": {
+    "three": "^0.170.0"
+  }
 }
