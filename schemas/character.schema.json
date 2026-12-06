@@ -1,0 +1,9 @@
+{ "type": "object", "required": ["id", "since", "name", "stats"],
+  "properties": {
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
+    "since": { "type": "integer", "minimum": 0 },
+    "name": { "type": "string" },
+    "accent": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
+    "stats": { "type": "object", "required": ["hp", "atk", "def", "spd"],
+      "properties": { "hp": {"type":"integer","minimum":1}, "atk": {"type":"integer","minimum":0}, "def": {"type":"integer","minimum":0}, "spd": {"type":"integer","minimum":1} } }
+  } }

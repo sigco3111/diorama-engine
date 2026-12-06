@@ -1,0 +1,7 @@
+{ "type": "object", "required": ["id", "since", "name", "stats"],
+  "properties": {
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
+    "since": { "type": "integer", "minimum": 0 },
+    "name": { "type": "string" },
+    "stats": { "type": "object", "required": ["hp", "atk", "def", "spd"] }
+  } }

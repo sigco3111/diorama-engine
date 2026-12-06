@@ -1,0 +1,11 @@
+{
+  "name": "diorama-engine",
+  "version": "0.0.1",
+  "description": "Reusable voxel-diorama RPG engine (three.js)",
+  "type": "module",
+  "license": "MIT",
+  "main": "src/index.js",
+  "exports": { ".": "./src/index.js", "./schemas/*": "./schemas/*" },
+  "scripts": { "test": "node --test" },
+  "peerDependencies": { "three": "^0.170.0" }
+}

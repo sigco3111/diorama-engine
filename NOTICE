@@ -1,0 +1,6 @@
+diorama-engine NOTICE
+
+Planned renderer parts (Soup mesh builder, lit material, post chain) are derived from
+Emberwatch (https://github.com/sigco3111/emberwatch), itself derived from
+Cinderwatch (https://github.com/sigco3111/cinderwatch, MIT License, Copyright (c) 2026 kevintngo).
+When ported, the original copyright and MIT license text stay in this repository.
