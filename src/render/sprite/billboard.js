@@ -32,7 +32,7 @@ export function createSpriteActor(manifest, img, opts = {}) {
   body.castShadow = true;
   body.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: tex, alphaTest: 0.5 });
   const root = new THREE.Group(); root.add(body);
-  const st = { anim: 'idle', t: 0, facing: opts.facing ?? 1, once: false, done: false };
+  const st = { anim: 'idle', t: 0, facing: opts.facing ?? 1, once: false, done: false, worldDir: null };
   const native = m.flip?.native === 'left' ? -1 : 1;
   function frameOf(a, t) { return a.loop === false ? Math.min(Math.floor(t * a.fps), a.n - 1) : Math.floor(t * a.fps) % a.n; }
   function apply() {
@@ -45,13 +45,22 @@ export function createSpriteActor(manifest, img, opts = {}) {
   return {
     root, body, state: st,
     setAnim(name, { restart = false } = {}) { if (st.anim !== name || restart) { st.anim = name; st.t = 0; st.done = false; } },
-    setFacing(f) { st.facing = f < 0 ? -1 : 1; },
+    setFacing(f) { st.facing = f < 0 ? -1 : 1; st.worldDir = null; },
+    /** Face a world-space direction (dx,dz). Screen-side (left/right) is re-derived every frame from the camera, so rotation never makes an actor moonwalk. */
+    setFacingWorld(dx, dz) { if (dx || dz) st.worldDir = [dx, dz]; },
     /** camera: yaw-only billboard toward the camera position */
     update(dt, camera) {
       st.t += dt;
       const a = m.anims[st.anim] ?? m.anims.idle;
       if (a.loop === false && st.t * a.fps >= a.n) st.done = true;
-      if (camera) body.rotation.y = Math.atan2(camera.position.x - root.position.x, camera.position.z - root.position.z);
+      if (camera) {
+        const ry = Math.atan2(camera.position.x - root.position.x, camera.position.z - root.position.z);
+        body.rotation.y = ry;
+        if (st.worldDir) {
+          const side = st.worldDir[0] * Math.cos(ry) - st.worldDir[1] * Math.sin(ry); // dot(dir, billboard +x)
+          if (Math.abs(side) > 0.2) st.facing = side > 0 ? 1 : -1; // dead zone: facing straight toward/away keeps last side
+        }
+      }
       apply();
     },
     dispose() { geo.dispose(); mat.dispose(); tex.dispose(); body.customDepthMaterial.dispose(); },
