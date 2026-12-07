@@ -1,0 +1,15 @@
+{
+  "type": "object",
+  "required": ["id", "nodes"],
+  "properties": {
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9_-]*$" },
+    "nodes": { "type": "array", "items": { "type": "object", "required": ["id", "name", "pos", "links", "kind"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z][a-z0-9_-]*$" },
+        "name": { "type": "object" },
+        "pos": { "type": "array" },
+        "links": { "type": "array" },
+        "kind": { "type": "string" }
+      } } }
+  }
+}

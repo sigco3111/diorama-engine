@@ -19,3 +19,16 @@ test('sprite manifest validation', () => {
   assert.deepEqual(validateManifest(ok), []);
   assert.ok(validateManifest({ ...ok, source: undefined }).length > 0);
 });
+import { createGrid as cg, setVox as sv } from '../src/render/voxel/mesher.js';
+import { createWalker } from '../src/gameplay/walker.js';
+test('walker: climbs 1 voxel, blocked by 4-high wall, stops at island edge', () => {
+  const g = cg(16, 16, 16);
+  for (let x = 0; x < 8; x++) for (let z = 0; z < 8; z++) sv(g, x, 0, z, 0x00ff00);      // ground top at y=0 -> feet y=1
+  sv(g, 4, 1, 4, 0x888888);                                                              // 1-high step
+  for (let y = 1; y <= 4; y++) sv(g, 6, y, 6, 0x888888);                                 // tall pillar
+  const w = createWalker(g, { vs: 1, radius: 0 });
+  let p = { x: 3.5, y: 1, z: 4.5 };
+  p = w.move(p, 1, 0); assert.equal(p.y, 2);                                              // stepped up onto the 1-high block
+  let q = { x: 5.5, y: 1, z: 6.5 }; q = w.move(q, 1, 0); assert.equal(q.moved, false);   // pillar blocks
+  let e = { x: 7.5, y: 1, z: 1.5 }; e = w.move(e, 1, 0); assert.equal(e.moved, false);   // edge
+});
