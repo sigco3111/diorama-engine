@@ -7,3 +7,4 @@ When ported, the original copyright and MIT license text stay in this repository
 
 src/render/voxel/mesher.js is ported from sigco3111/od-lore-diorama (MIT).
 src/render/sprite/billboard.js follows the billboard approach of sigco3111/od-defense js/battle3d.js (MIT).
+src/render/voxel/occlusion.js reuses the unit-occlusion dither approach of sigco3111/od-lore-diorama src/cw/gfx.js (MIT).
