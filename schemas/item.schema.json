@@ -1,0 +1,2 @@
+{ "type": "object", "required": ["id", "name", "target"],
+  "properties": { "id": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" }, "name": { "type": "string" }, "target": { "type": "string" }, "count": { "type": "integer", "minimum": 0 } } }
