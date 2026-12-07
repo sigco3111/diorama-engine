@@ -50,7 +50,7 @@ export function createSpriteActor(manifest, img, opts = {}) {
     setAnim(name, { restart = false } = {}) { if (st.anim !== name || restart) { st.anim = name; st.t = 0; st.done = false; } },
     setFacing(f) { st.facing = f < 0 ? -1 : 1; st.worldDir = null; },
     /** Face a world-space direction (dx,dz). Screen-side (left/right) is re-derived every frame from the camera, so rotation never makes an actor moonwalk. */
-    setFacingWorld(dx, dz) { if (dx || dz) st.worldDir = [dx, dz]; },
+    setFacingWorld(dx, dz) { const l = Math.hypot(dx, dz); if (l > 1e-6) st.worldDir = [dx / l, dz / l]; }, // normalised: the side dead zone must not depend on how far the target is
     /** camera: yaw-only billboard toward the camera position */
     update(dt, camera) {
       st.t += dt;
