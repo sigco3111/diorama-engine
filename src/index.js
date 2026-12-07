@@ -10,3 +10,4 @@ export { createBattle, mulberry32 } from './battle/atb.js';
 export { createOccluderMaterial } from './render/voxel/occlusion.js';
 export { createSpriteActor } from './render/sprite/billboard.js';
 export { validateManifest, MANIFEST_SCHEMA } from './render/sprite/manifest.js';
+export { decideAction, autoStep, mergePolicy, DEFAULT_POLICY, PRESETS } from './battle/auto.js';
