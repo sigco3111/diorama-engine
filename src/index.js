@@ -5,6 +5,7 @@ export { createStage } from './render/stage.js';
 export { createGrid, setVox, getVox, buildGeometry, pack, gi } from './render/voxel/mesher.js';
 export { buildChunked } from './render/voxel/chunks.js';
 export { createWalker } from './gameplay/walker.js';
+export { createDialogue, checkDialogue } from './gameplay/dialogue.js';
 export { createOccluderMaterial } from './render/voxel/occlusion.js';
 export { createSpriteActor } from './render/sprite/billboard.js';
 export { validateManifest, MANIFEST_SCHEMA } from './render/sprite/manifest.js';

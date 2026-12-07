@@ -32,3 +32,23 @@ test('walker: climbs 1 voxel, blocked by 4-high wall, stops at island edge', () 
   let q = { x: 5.5, y: 1, z: 6.5 }; q = w.move(q, 1, 0); assert.equal(q.moved, false);   // pillar blocks
   let e = { x: 7.5, y: 1, z: 1.5 }; e = w.move(e, 1, 0); assert.equal(e.moved, false);   // edge
 });
+test('findPath: goes around a wall, climbs a step, ends at nearest column when goal is blocked', () => {
+  const g = cg(16, 16, 16);
+  for (let x = 0; x < 12; x++) for (let z = 0; z < 12; z++) sv(g, x, 0, z, 0x00ff00);
+  for (let z = 0; z < 9; z++) for (let y = 1; y <= 4; y++) sv(g, 6, y, z, 0x888888); // wall with a gap at z=9..11
+  const w = createWalker(g, { vs: 1, radius: 0 });
+  const path = w.findPath({ x: 2.5, y: 1, z: 2.5 }, { x: 9.5, y: 1, z: 2.5 });
+  const last = path[path.length - 1];
+  assert.ok(path.length > 7 && Math.floor(last.x) === 9 && Math.floor(last.z) === 2);
+  assert.ok(path.some((p) => p.z >= 9), 'must detour through the gap');
+  const blocked = w.findPath({ x: 2.5, y: 1, z: 2.5 }, { x: 6.5, y: 1, z: 3.5 }); // goal inside the wall
+  assert.ok(blocked.length > 0 && Math.abs(blocked[blocked.length - 1].x - 6.5) <= 1.5);
+});
+import { createDialogue, checkDialogue } from '../src/gameplay/dialogue.js';
+test('dialogue: linear, choices, validation', () => {
+  const d = { nodes: [{ id: 'a', text: {}, next: 'b' }, { id: 'b', text: {}, choices: [{ text: {}, next: 'c' }, { text: {}, next: 'a' }] }, { id: 'c', text: {} }] };
+  assert.deepEqual(checkDialogue(d), []);
+  const r = createDialogue(d); assert.equal(r.node.id, 'a'); r.advance(); assert.equal(r.node.id, 'b');
+  assert.equal(r.advance().id, 'b'); r.advance(1); assert.equal(r.node.id, 'a'); r.advance(); r.advance(0); assert.equal(r.node.id, 'c'); assert.equal(r.advance(), null);
+  assert.ok(checkDialogue({ nodes: [{ id: 'x', text: {}, next: 'zz' }] }).length);
+});

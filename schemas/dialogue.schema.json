@@ -1,0 +1,12 @@
+{
+  "type": "object",
+  "required": ["id", "speaker", "portrait", "nodes"],
+  "properties": {
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9_-]*$" },
+    "speaker": { "type": "object" },
+    "portrait": { "type": "string" },
+    "start": { "type": "string" },
+    "nodes": { "type": "array", "items": { "type": "object", "required": ["id", "text"],
+      "properties": { "id": { "type": "string" }, "text": { "type": "object" }, "expr": { "type": "string" }, "next": { "type": "string" }, "choices": { "type": "array" } } } }
+  }
+}
