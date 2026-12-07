@@ -12,3 +12,4 @@ export { createSpriteActor } from './render/sprite/billboard.js';
 export { validateManifest, MANIFEST_SCHEMA } from './render/sprite/manifest.js';
 export { decideAction, autoStep, mergePolicy, DEFAULT_POLICY, PRESETS } from './battle/auto.js';
 export * from './battle/equip.js';
+export { createSummons } from './battle/summon.js';

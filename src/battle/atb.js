@@ -6,7 +6,7 @@
 export function mulberry32(a) { return () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 
 const ATB_FULL = 100, LIMIT_FULL = 100;
-export function createBattle({ units, skills = {}, items = {}, rng = Math.random, wait = true, speedK = 7 }) {
+export function createBattle({ units, skills = {}, items = {}, rng = Math.random, wait = true, speedK = 7, handlers = {} }) {
   const U = units.map((u) => ({
     ...u, hp: u.stats.hp, maxHp: u.stats.hp, mp: u.stats.mp ?? 0, maxMp: u.stats.mp ?? 0,
     atb: u.side === 'foe' ? rng() * 40 : rng() * 25, limit: 0, status: {}, defending: false, alive: true, ready: false,
@@ -69,6 +69,8 @@ export function createBattle({ units, skills = {}, items = {}, rng = Math.random
         if (it.mp) tgt.mp = Math.min(tgt.maxMp, tgt.mp + it.mp);
         if (it.revive && !tgt.alive) { tgt.alive = true; tgt.hp = Math.max(1, Math.round(tgt.maxHp * it.revive)); emit({ t: 'heal', src: actor.id, tgt: tgt.id, amount: tgt.hp, revive: true }); }
       }
+    } else if (handlers[action.type]) {
+      handlers[action.type].perform({ actor, action, emit, hit, damage, pickTargets, foesOf, alliesOf, byId, units: U });
     } else if (action.type === 'flee') { if (rng() < 0.6) { over = 'fled'; emit({ t: 'end', result: 'fled' }); } else emit({ t: 'miss', src: actor.id, reason: 'flee' }); }
     // end of this unit's turn
     actor.atb = 0; actor.ready = false;
@@ -108,6 +110,7 @@ export function createBattle({ units, skills = {}, items = {}, rng = Math.random
       if (!u || !u.alive || !u.ready || u.side !== 'ally' || over) return false;
       if (action.type === 'limit' && u.limit < LIMIT_FULL) return false;
       if (action.type === 'skill' && (skills[action.skill]?.mp ?? 0) > u.mp) return false;
+      if (handlers[action.type]?.canUse && !handlers[action.type].canUse(u, action)) return false;
       const qi = queue.indexOf(u.id); if (qi >= 0) queue.splice(qi, 1);
       perform(u, action); return true;
     },

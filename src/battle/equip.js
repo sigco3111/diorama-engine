@@ -18,6 +18,7 @@ export function scoreGear(g, unit = {}, goal = 'balanced') {
   const w = typeof goal === 'string' ? GOALS[goal] ?? GOALS.balanced : goal;
   const caster = (unit.mag ?? 0) > (unit.atk ?? 0);
   let s = 0;
+  if (g.summon) s += 3;
   for (const sk of g.grants ?? []) if (!(unit.skills ?? []).includes(sk)) s += 2; // a shard is worth something only if it teaches a new skill
   for (const [k, v] of Object.entries(g.bonus ?? {})) { let m = w[k] ?? 0; if (k === 'atk' && caster) m *= 0.3; if (k === 'mag' && !caster) m *= 0.3; s += v * m; }
   return s;
