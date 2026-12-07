@@ -13,3 +13,5 @@ export { validateManifest, MANIFEST_SCHEMA } from './render/sprite/manifest.js';
 export { decideAction, autoStep, mergePolicy, DEFAULT_POLICY, PRESETS } from './battle/auto.js';
 export * from './battle/equip.js';
 export { createSummons } from './battle/summon.js';
+export { createWorldMap, checkWorldMap } from './gameplay/worldmap.js';
+export { createCutscene, checkCutscene } from './gameplay/cutscene.js';
