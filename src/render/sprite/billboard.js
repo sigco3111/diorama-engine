@@ -31,7 +31,10 @@ export function createSpriteActor(manifest, img, opts = {}) {
   const body = new THREE.Mesh(geo, mat);
   body.castShadow = true;
   body.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: tex, alphaTest: 0.5 });
-  const root = new THREE.Group(); root.add(body);
+  // Occlusion silhouette: same quad drawn only where something is in front of it (GreaterDepth), translucent, so actors stay readable behind trees/terrain.
+  const ghostMat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: opts.ghostOpacity ?? 0.6, alphaTest: 0.5, side: THREE.DoubleSide, depthFunc: THREE.GreaterDepth, depthWrite: false, fog: false, color: 0xbfd8ff });
+  const ghost = new THREE.Mesh(geo, ghostMat); ghost.renderOrder = 10; ghost.visible = opts.ghost !== false;
+  const root = new THREE.Group(); root.add(body); body.add(ghost);
   const st = { anim: 'idle', t: 0, facing: opts.facing ?? 1, once: false, done: false, worldDir: null };
   const native = m.flip?.native === 'left' ? -1 : 1;
   function frameOf(a, t) { return a.loop === false ? Math.min(Math.floor(t * a.fps), a.n - 1) : Math.floor(t * a.fps) % a.n; }
@@ -43,7 +46,7 @@ export function createSpriteActor(manifest, img, opts = {}) {
   }
   apply();
   return {
-    root, body, state: st,
+    root, body, ghost, state: st,
     setAnim(name, { restart = false } = {}) { if (st.anim !== name || restart) { st.anim = name; st.t = 0; st.done = false; } },
     setFacing(f) { st.facing = f < 0 ? -1 : 1; st.worldDir = null; },
     /** Face a world-space direction (dx,dz). Screen-side (left/right) is re-derived every frame from the camera, so rotation never makes an actor moonwalk. */
@@ -63,6 +66,6 @@ export function createSpriteActor(manifest, img, opts = {}) {
       }
       apply();
     },
-    dispose() { geo.dispose(); mat.dispose(); tex.dispose(); body.customDepthMaterial.dispose(); },
+    dispose() { ghostMat.dispose(); geo.dispose(); mat.dispose(); tex.dispose(); body.customDepthMaterial.dispose(); },
   };
 }
